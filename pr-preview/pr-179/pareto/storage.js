@@ -1,4 +1,4 @@
-import {fileReadMetrics, metricStrings, recipeLabel} from "./comparisons.mjs?v=e39f5bba83a3";
+import {fileReadMetrics, metricStrings, recipeLabel} from "./comparisons.mjs?v=4d0352d1e2b1";
 
 export function storagePanel(target, document, rows, scales, select, selected) {
   const wrapper = window.document.createElement("section");

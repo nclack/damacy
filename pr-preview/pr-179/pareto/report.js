@@ -1,7 +1,7 @@
-import {cropSeries, csv, frontier, groups, matches, plottable, samplesPerSecond, sensitivity} from "./analysis.mjs?v=e39f5bba83a3";
-import {mountOverview} from "./overview.js?v=e39f5bba83a3";
-import {fileReadMetrics, metricStrings} from "./comparisons.mjs?v=e39f5bba83a3";
-import {storagePanel} from "./storage.js?v=e39f5bba83a3";
+import {cropSeries, csv, frontier, groups, matches, plottable, samplesPerSecond, sensitivity} from "./analysis.mjs?v=4d0352d1e2b1";
+import {mountOverview} from "./overview.js?v=4d0352d1e2b1";
+import {fileReadMetrics, metricStrings} from "./comparisons.mjs?v=4d0352d1e2b1";
+import {storagePanel} from "./storage.js?v=4d0352d1e2b1";
 
 const $ = id => document.getElementById(id);
 const number = value => Number.isFinite(value) ? value.toLocaleString(undefined, {maximumSignificantDigits: 4}) : "—";
