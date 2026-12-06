@@ -1,5 +1,5 @@
-import {samplesPerSecond} from "./analysis.mjs?v=4f819e8fb733";
-import {bestRows, comparableRows, cropSizes, fixedRecipes, metricStrings, readers, recipeLabel} from "./comparisons.mjs?v=4f819e8fb733";
+import {samplesPerSecond} from "./analysis.mjs?v=cb5754a6c8fc";
+import {bestRows, comparableRows, cropSizes, fixedRecipes, metricStrings, readers, recipeLabel} from "./comparisons.mjs?v=cb5754a6c8fc";
 
 const $ = id => document.getElementById(id);
 const number = value => value.toLocaleString("en", {maximumSignificantDigits: 3});

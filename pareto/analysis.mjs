@@ -1,4 +1,4 @@
-import {fileReadMetrics} from "./comparisons.mjs?v=4f819e8fb733";
+import {fileReadMetrics} from "./comparisons.mjs?v=cb5754a6c8fc";
 
 export const plottable = row => Number.isFinite(row.compression_fold) && row.compression_fold > 0
   && Number.isFinite(row.metrics.useful_gib_s.median) && row.metrics.useful_gib_s.median > 0;
