@@ -1,0 +1,1379 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Streamed assembly of tensors from Zarr sources into RAM or GPU memory.">
+      
+      
+      
+        <link rel="canonical" href="https://nclack.github.io/damacy/performance/">
+      
+      
+        <link rel="prev" href="..">
+      
+      
+        <link rel="next" href="../pipeline/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Performance - damacy</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/_mkdocstrings.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#read-performance" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="damacy" class="md-header__button md-logo" aria-label="damacy" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            damacy
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Performance
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/nclack/damacy" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    nclack/damacy
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="damacy" class="md-nav__button md-logo" aria-label="damacy" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    damacy
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/nclack/damacy" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    nclack/damacy
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Performance
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Performance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#measurement-definitions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Measurement definitions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reader-diagnostics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reader diagnostics
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#crop-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Crop results
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#random-crops-and-baked-samples" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Random crops and baked samples
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Random crops and baked samples">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#example-training-workloads" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example training workloads
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#reasoning-about-eight-gpus" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reasoning about eight GPUs
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#source-distributions-and-cold-reads" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Source distributions and cold reads
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reproduce-a-study" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reproduce a study
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#preview-a-pull-request" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Preview a pull request
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../pipeline/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pipeline composition
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dtypes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Output types
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../spatial/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Spatial queries
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../budget/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GPU memory budget
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../distributed/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Distributed
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../prefetch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Async prefetch
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#measurement-definitions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Measurement definitions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reader-diagnostics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reader diagnostics
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#crop-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Crop results
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#random-crops-and-baked-samples" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Random crops and baked samples
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Random crops and baked samples">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#example-training-workloads" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example training workloads
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#reasoning-about-eight-gpus" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reasoning about eight GPUs
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#source-distributions-and-cold-reads" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Source distributions and cold reads
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reproduce-a-study" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reproduce a study
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#preview-a-pull-request" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Preview a pull request
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="read-performance">Read performance<a class="headerlink" href="#read-performance" title="Permanent link">&para;</a></h1>
+<p>The <a href="../pareto/">interactive report</a> leads with the conclusions from two
+cold-read studies: random versus baked samples, sample delivery across crop sizes
+at a fixed encoding, and controlled chunk/block comparisons. The explorer retains
+compression Pareto plots, file read requests per sample, read amplification,
+all individual measurements,
+and CSV downloads. Select an overview result to inspect its exact configuration.</p>
+<p>The studies use an H100 node and an EPYC node, each with its own recorded storage
+system. Appearance follows the system setting by default, with saved light and
+dark overrides. The report retains only the two crop studies from November 6, 2026.</p>
+<h2 id="measurement-definitions">Measurement definitions<a class="headerlink" href="#measurement-definitions" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Name used throughout the report</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Samples/s</td>
+<td>Completed single-plane crops ÷ elapsed seconds</td>
+</tr>
+<tr>
+<td>Image throughput (GiB/s)</td>
+<td>Requested pixels × source bytes per pixel ÷ elapsed seconds ÷ 2³⁰</td>
+</tr>
+<tr>
+<td>Compression ratio (×)</td>
+<td>Uncompressed image bytes in the stored arrays ÷ stored file bytes</td>
+</tr>
+<tr>
+<td>File read requests / sample</td>
+<td>Data-file read requests issued by Damacy ÷ delivered crops, calculated per execution</td>
+</tr>
+<tr>
+<td>Read amplification (×)</td>
+<td>File bytes requested ÷ uncompressed bytes in delivered crops, in the source data type, calculated per execution</td>
+</tr>
+</tbody>
+</table>
+<p>Samples/s and image throughput measure delivery on the recorded system. File read
+requests and read amplification describe the demand on storage: request count and
+bytes requested. These exclude metadata, operating-system read-ahead, and activity
+from other processes. They depend on the layout and reader, including how it
+combines or aligns requests, and do not alone predict another system's performance.
+A request can serve multiple samples, so requests per sample can be below one.
+Compression can bring read amplification below 1×.</p>
+<p>All rates use wall time through completion, including the final GPU work.
+Initialization, warmup, and cache clearing are excluded. One GiB is 2³⁰ bytes.
+The CPU backend returns batches in system RAM; CUDA returns them in GPU memory.
+CPU rates exclude a subsequent transfer to the GPU.
+Converting source pixels to float32 does not increase image throughput. Stored
+file lengths include padding, shard indexes, and array metadata; they are not
+filesystem block allocation. Compression ratios below one mean the files are
+larger than the uncompressed image bytes.</p>
+<h2 id="reader-diagnostics">Reader diagnostics<a class="headerlink" href="#reader-diagnostics" title="Permanent link">&para;</a></h2>
+<p><strong>Diagnostics</strong> retains file request rates, file read bandwidth, bytes decoded per
+requested image byte, stage timings, metadata activity, and storage measurements.
+Stage timings overlap and cannot be added into elapsed time.</p>
+<p><strong>Storage bandwidth (GiB/s)</strong> is bytes read per second, and <strong>Device IOPS (reads/s)</strong>
+is completed reads per second, both recorded by Linux and summed across the backing
+drives. They include metadata, read-ahead, and other processes using those drives.
+These are kernel device counters, not internal SSD flash operations. Adjacent idle
+measurements are not subtracted. The <a href="https://docs.kernel.org/admin-guide/iostats.html">kernel counter definitions</a>
+describe the completed-read and sector counters used here.</p>
+<p>One file read request can become several storage operations; cached reads can
+avoid storage operations; read-ahead can fetch extra bytes. The JSON retains both
+reader and storage counters. CSV exports include the plotted file-read metrics and
+retain storage bandwidth and explicitly named device IOPS as diagnostics.</p>
+<h2 id="crop-results">Crop results<a class="headerlink" href="#crop-results" title="Permanent link">&para;</a></h2>
+<p>The <a href="../pareto/#study=f0166121dda806b1b509">paired H100 crop study</a> and
+<a href="../pareto/#study=2f6063ce5114fc47763a">Turin CPU crop study</a> are complete:
+<strong>93 settings and 387 executions</strong>, with three process repetitions per setting.
+Both compare uniformly translated random crops with sequential reads of the same
+baked pixels, across all seven inputs. Baked layouts use 16 shard files total per
+process and one sample per compression chunk.</p>
+<p>These are the highest observed image-throughput medians among the tested layouts
+for each condition, in <strong>GiB/s</strong>. The selected encoding can differ between the
+random and baked columns. CPU output is in system RAM; CUDA output is in GPU memory.</p>
+<table>
+<thead>
+<tr>
+<th>Reader</th>
+<th>Crop</th>
+<th style="text-align: right;">Random</th>
+<th style="text-align: right;">Baked</th>
+<th style="text-align: right;">Baked / random</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Turin CPU</td>
+<td>128²</td>
+<td style="text-align: right;">0.558</td>
+<td style="text-align: right;">2.700</td>
+<td style="text-align: right;">4.84×</td>
+</tr>
+<tr>
+<td>H100 node · CPU</td>
+<td>128²</td>
+<td style="text-align: right;">0.544</td>
+<td style="text-align: right;">2.349</td>
+<td style="text-align: right;">4.32×</td>
+</tr>
+<tr>
+<td>H100 node · CUDA</td>
+<td>128²</td>
+<td style="text-align: right;">0.533</td>
+<td style="text-align: right;">2.286</td>
+<td style="text-align: right;">4.29×</td>
+</tr>
+<tr>
+<td>Turin CPU</td>
+<td>192²</td>
+<td style="text-align: right;">0.746</td>
+<td style="text-align: right;">6.713</td>
+<td style="text-align: right;">9.00×</td>
+</tr>
+<tr>
+<td>H100 node · CPU</td>
+<td>192²</td>
+<td style="text-align: right;">0.713</td>
+<td style="text-align: right;">6.744</td>
+<td style="text-align: right;">9.46×</td>
+</tr>
+<tr>
+<td>H100 node · CUDA</td>
+<td>192²</td>
+<td style="text-align: right;">0.745</td>
+<td style="text-align: right;">6.129</td>
+<td style="text-align: right;">8.23×</td>
+</tr>
+<tr>
+<td>Turin CPU</td>
+<td>256²</td>
+<td style="text-align: right;">1.081</td>
+<td style="text-align: right;">7.844</td>
+<td style="text-align: right;">7.26×</td>
+</tr>
+<tr>
+<td>H100 node · CPU</td>
+<td>256²</td>
+<td style="text-align: right;">1.039</td>
+<td style="text-align: right;">10.784</td>
+<td style="text-align: right;">10.38×</td>
+</tr>
+<tr>
+<td>H100 node · CUDA</td>
+<td>256²</td>
+<td style="text-align: right;">1.021</td>
+<td style="text-align: right;">9.321</td>
+<td style="text-align: right;">9.13×</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Baking is the largest improvement:</strong> the best observed medians improve by
+4.29–10.38× across these comparisons. The gain is much larger than the repeat
+ranges. This includes changing the chunk shape to one stored sample per chunk,
+so it measures the complete baked layout rather than isolating file order alone.</p>
+<p><strong>Keep small chunks for 128² random crops.</strong> Zstd with 16 KiB chunks has the highest
+median in all three reader configurations, at 1.391× compression. On H100 CUDA it
+reaches 0.533 GiB/s, versus 0.467 GiB/s for the fastest Blosc setting at 1.475×.
+For 192² and 256², Blosc layouts lead the tested random choices. The 1 MiB Zstd
+layout is dominated in every measured random-crop condition. Intermediate small
+chunks at larger crop sizes remain unmeasured.</p>
+<p><strong>Baked codec choices depend on the backend.</strong> On the H100 node, CPU Blosc-LZ4 has
+the highest baked medians at all three sizes, with about 1.42× compression.
+Uncompressed data has the highest baked CUDA medians; at 128² its advantage over
+Blosc-LZ4 is under 1%, so both remain useful candidates. At 256², CUDA Blosc-Zstd
+with 16 KiB requested blocks reaches <strong>7.173 GiB/s at 1.463× compression</strong>.
+Whole-chunk blocks reach <strong>2.726 GiB/s at 1.473×</strong>. That small compression gain
+comes with a large throughput cost, so block size remains an important parameter.</p>
+<p><strong>There is no consistent Turin advantage in this sweep.</strong> The best random-crop medians are
+close across the machines. For baked 256² Blosc-LZ4, the H100 node's CPU reaches
+10.784 GiB/s versus 7.844 GiB/s on Turin, with separated repeat ranges. These are
+different hosts and storage arrays. CPU/GPU training comparisons also need to
+include the CPU-to-GPU transfer and the actual training loader.</p>
+<p>The overview keeps one encoding recipe per line when comparing samples/s across
+crop sizes. The following best observed medians are separate selections, not a
+fixed-recipe curve: H100 CUDA's best
+random medians are about <strong>16,289, 10,127, and 7,804 samples/s</strong> at 128², 192², and
+256²; its best baked medians are <strong>69,914, 83,309, and 71,263 samples/s</strong>. More image
+bytes per second can accompany fewer completed samples.</p>
+<p>Holding the codec uncompressed at 128² on H100 CUDA, random crops issue about
+<strong>1.76 file read requests per sample with 13.2× read amplification</strong>, versus
+<strong>0.028 requests per sample and 1.0×</strong> for baked samples. Image throughput rises
+from 0.366 to 2.286 GiB/s. This compares complete layouts, including different
+chunk shapes and file counts; the reduction in file reads is not a predicted
+speedup for other storage systems.</p>
+<p>The file reads view calculates requests per delivered sample and requested file
+bytes per uncompressed crop byte within each execution, then summarizes those
+ratios. It does not divide independently aggregated rate medians. The plots,
+table, sidebar, and CSV use the same definitions. Device IOPS and storage
+bandwidth remain in Diagnostics for inspecting the measured hardware activity.</p>
+<p>The paired H100 run contains <strong>62 settings and 258 executions</strong>. It used one H100
+80 GB GPU, an Intel Xeon Platinum 8462Y+, 32 allowed logical CPUs, 16 CPU decode
+workers, and 16 file workers. It finished in <strong>45 minutes 16 seconds</strong>, including
+all 42 native tests, the reader check, staging, and measurements. The Turin run
+contains <strong>31 settings and 129 executions</strong>, on an AMD EPYC 9655P with the same
+worker counts and allowed CPU count. Each machine used XFS on its own array of
+eight 7.68 TB Intel NVMe drives. Exact hosts and inventories are recorded in the
+report's Storage system section.</p>
+<p>All <strong>1,353 timed passes</strong> verified zero resident shard-data pages: 448 on Turin
+and 905 on H100. Peak overlapping reads reached 16 in every execution. H100 IOPS
+ranged from 11,447 to 126,002, with adjacent idle reads at most 70 IOPS and 0.36%
+of the corresponding measured rate. Turin IOPS ranged from 12,514 to 128,561;
+idle reads were at most 5 IOPS and 0.012%.</p>
+<p>H100's median min–max repeat spread was <strong>1.74%</strong>, with a maximum of 9.07%; its
+bracketing control spreads were 0.96–7.84%. Turin was noisier: median 11.34%,
+maximum 24.61%, and control spreads of 11.51–26.33%. These are observed ranges
+from three repetitions and six controls per condition, not confidence intervals.
+The plotted frontiers use medians, so small apparent advantages should not be
+treated as established dominance.</p>
+<p>The <a href="../pareto/data/f0166121dda806b1b509.json">H100 JSON</a> and
+<a href="../pareto/data/2f6063ce5114fc47763a.json">Turin JSON</a> retain every observation, source
+geometry, query, and source/binary hash. Paired query streams are downloadable
+from each result. The protocol below describes the separate generative, image,
+and video training follow-ups; these measurements cover single-plane storage
+workloads.</p>
+<h2 id="random-crops-and-baked-samples">Random crops and baked samples<a class="headerlink" href="#random-crops-and-baked-samples" title="Permanent link">&para;</a></h2>
+<p>The current <a href="https://github.com/nclack/damacy/blob/bench/microscopy-pareto/bench/studies/microscopy.json"><code>bench/studies/microscopy.json</code></a>
+defines the smaller study whose <a href="#crop-results">measured results are above</a>.
+It compares 128 × 128, 192 × 192, and 256 × 256 crops from the complete seven-input
+mixture.</p>
+<p><strong>Random crops</strong> choose each origin uniformly from every valid translation in the
+expanded source volume. The entire crop must be in bounds. Crops can cross both
+chunk and shard boundaries. Repeated and overlapping coordinates are allowed;
+there is no spatial-tile quota or exclusion of previously visited chunks.</p>
+<p><strong>Baked samples</strong> contain exactly those same pixels, in the original source type.
+Each compression chunk holds one sample. Within each source, sample <code>i</code> goes to
+file <code>i % source_file_count</code>, at offset <code>i // source_file_count</code>. Reading the paired
+query sequence therefore advances through each file. Preparation checks exact
+pixel round trips and verifies that successive chunks occupy contiguous byte
+ranges in each shard file. Both query streams are retained, including the source
+coordinates used to bake the timed samples.</p>
+<p>There are <strong>16 baked shard files total per process</strong>, across all sources. Native
+types remain in separate arrays: the five uint16 inputs get two files each,
+DynaCell float32 gets five, and COSEM uint8 gets one. Files are approximately
+1 GiB uncompressed; exact shapes and encoded sizes are recorded per source.
+The baked corpus contains equal sample counts per input, rounded to whole files
+and batches. A timed pass reads forward through a prefix of every file. It does
+not scan a whole epoch. The random layout retains the earlier 2048² volumes and
+512² spatial shards, with 16 files per source (112 in total).</p>
+<p>The initial layout choices are:</p>
+<table>
+<thead>
+<tr>
+<th>Encoding</th>
+<th>Random layout</th>
+<th>Baked layout</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Uncompressed control</td>
+<td>256 KiB chunks</td>
+<td>One sample per chunk</td>
+</tr>
+<tr>
+<td>Zstd</td>
+<td>1 MiB chunks</td>
+<td>One sample per chunk</td>
+</tr>
+<tr>
+<td>Blosc-Zstd, 16 KiB requested blocks</td>
+<td>256 KiB chunks</td>
+<td>One sample per chunk</td>
+</tr>
+<tr>
+<td>Blosc-Zstd, whole-chunk blocks</td>
+<td>256 KiB chunks</td>
+<td>One sample per chunk</td>
+</tr>
+<tr>
+<td>Blosc-LZ4, whole-chunk blocks</td>
+<td>256 KiB chunks</td>
+<td>One sample per chunk</td>
+</tr>
+</tbody>
+</table>
+<p>The compressed random layouts cover the observed all-source frontier choices
+from the earlier Turin CPU, H100 CPU, and H100 CUDA measurements. A <strong>16 KiB Zstd
+check at 128²</strong> keeps small chunks in consideration. Old dominated layouts are not
+assumed to remain dominated after changing the workload. Baked chunks range from
+16 KiB for a 128² uint8 sample to 256 KiB for a 256² float32 sample; a nominal
+256 KiB label would be misleading. Compression level remains three, with bitshuffle
+for Blosc. Actual block sizes are verified from stored headers.</p>
+<p>Batches contain <strong>36 MiB of float32 output</strong>, and lookahead contains <strong>144 MiB</strong> at
+every crop size. That gives batches of 576, 256, and 144 samples for 128², 192², and
+256² respectively. Passes return at least 1 GiB per source, rounded to complete
+batches. Worker counts and CPU/GPU memory limits stay fixed. Each condition has its
+own uncompressed controls before and after the settings, and three process
+repetitions by default. The pilot changes repetitions and duration, not the source
+mixture or layout selection.</p>
+<p>The CPU reader holds at most 256 compression chunks in each input buffer.
+With one chunk per baked sample, 128² batches need three read/decode groups;
+192² and 256² batches each fit in one. The crop curves include this batching
+effect and per-sample processing costs.</p>
+<p>This is <strong>62 settings and 258 executions</strong> across CPU and CUDA, with one all-source
+mixture. Leave-one-out runs, extra repeats, intermediate chunk sizes, and grouping
+multiple baked samples per chunk are follow-ups around the resulting frontiers.
+The definition can enable dataset omissions while retaining the remaining query
+coordinates and order; omissions also reduce the baked file count. They are not
+part of the first sweep.</p>
+<p>Each crop size, access pattern, backend, and machine has its own Pareto frontier. The <strong>Crop size and
+samples/s</strong> view compares completed crops per second at the fixed byte budgets.
+It converts the image throughput using the exact source composition of each query
+stream. A line follows one encoding recipe, not a frontier across different tasks.
+Compression ratio still describes the actual stored arrays: random arrays have
+equal logical bytes per source; baked arrays have equal sample counts. Their
+compression ratios therefore weight native source types differently. The paired
+read rates use the same source samples and byte counts.</p>
+<p>The cold-pass protocol below applies to both layouts. Every timed pass begins with zero
+resident shard-data pages, following warmup or preparation. Cache reuse and
+read-ahead within a pass are part of the measured reader. This is not a guarantee
+that every individual crop reaches storage.</p>
+<h3 id="example-training-workloads">Example training workloads<a class="headerlink" href="#example-training-workloads" title="Permanent link">&para;</a></h3>
+<p>The spatial sweep measures storage performance. Follow-up profiles cover
+generative training and image/video pretraining of an example vision transformer
+(ViT). The source-read requirements below define those profiles; the current
+measurements do not replay a full training loader.</p>
+<table>
+<thead>
+<tr>
+<th>Follow-up profile</th>
+<th>Source reads to preserve</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Generative ROI</td>
+<td>One timepoint and Z plane; all native channels before output channel selection; random or centroid-centered ROI before normalization and resizing</td>
+</tr>
+<tr>
+<td>Image pretraining</td>
+<td>One timepoint and Z plane; all manifest-selected channels; usually 256² source crops, with a 224² exception</td>
+</tr>
+<tr>
+<td>Video pretraining</td>
+<td>12 or 16 timepoints, one Z plane, all manifest-selected channels; temporal stride 1 or 2</td>
+</tr>
+</tbody>
+</table>
+<p>The example generative profile produces 256² model inputs, but nominal source
+ROIs include 96² and 160², derived from physical field of view and pixel size.
+Manifest calibration can override those defaults. The chosen 128/192/256 storage
+sweep does not stand in for that actual ROI distribution. The example image/video
+pretraining profile uses homogeneous batches and log-weighted source selection.
+It applies model channel limits after source reads. Reading only the final channel
+count would understate storage work.</p>
+<p>A subsequent trace-based check should replay these three profiles on the selected
+layouts, retaining actual source/channel/time/ROI selections and source weights.
+For generative baking, preserve captions, conditioning, channel identities, masks,
+calibration, and paired reference geometry as well as pixels. For video, retain
+real frame relationships and temporal stride. The tiled distribution corpus does
+not supply realistic temporal or cross-channel correlations, so stacking its
+planes would not establish video-training performance. Keep these profile checks
+separate rather than multiplying every time, channel, crop, and codec choice.</p>
+<h3 id="reasoning-about-eight-gpus">Reasoning about eight GPUs<a class="headerlink" href="#reasoning-about-eight-gpus" title="Permanent link">&para;</a></h3>
+<p>Only one GPU is needed for this study. With one process per GPU and disjoint file
+ownership, 16 active files per process means <strong>128 active files per eight-GPU node</strong>.
+Sixteen is a starting point per process, not a worker multiplier or an established
+scaling optimum. The processes share storage, CPU, and memory bandwidth; neither
+throughput nor file-worker counts should be extrapolated linearly.</p>
+<p>The measured H100 node has 128 logical CPUs, of which this one-GPU allocation
+uses 32. Dividing that node evenly among eight GPU processes would give 16 logical
+CPUs per process. The measured CPU budget therefore also needs reconsideration
+when scaling.</p>
+<p>For a target of <code>r</code> samples/s per GPU and <code>b</code> measured storage bytes per sample,
+the node needs approximately <code>8 × r × b</code> storage bytes/s. Apply the same calculation
+to storage operations per sample. Compare these demands with measured node limits
+and retain headroom for decoding and other work. Later scaling tests should vary
+files and outstanding work per process while enforcing disjoint samples and file
+ownership. Generative source synchronization and image/video batch partitioning
+must also retain their original source weights.</p>
+<h2 id="source-distributions-and-cold-reads">Source distributions and cold reads<a class="headerlink" href="#source-distributions-and-cold-reads" title="Permanent link">&para;</a></h2>
+<p>The version-3 <a href="https://github.com/nclack/chucky-benchmarks-data">corpus manifest</a>
+provides seven inputs: OpenCell DNA and protein, BBBC010 brightfield, JUMP-Scope
+fluorescence, DynaCell phase, COSEM EM, and BBBC022 MitoTracker. Original source
+URLs, licenses, hashes, shapes, and per-file sizes are retained in each result.</p>
+<p>Each source becomes a 2048 × 2048 frame sequence. A 4 × 4 spatial grid gives
+16 shard files per frame, with each shard containing <strong>1 GiB of uncompressed
+pixels</strong>. Depth depends on the original type; shapes below are <code>[plane, Y, X]</code>.
+Chunk sizes also count uncompressed pixel bytes.</p>
+<table>
+<thead>
+<tr>
+<th>Source type</th>
+<th>Expanded volume</th>
+<th>Shard shape</th>
+<th>1 MiB chunk shape</th>
+<th>Logical volume bytes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>uint8</td>
+<td>4096 × 2048 × 2048</td>
+<td>4096 × 512 × 512</td>
+<td>4 × 512 × 512</td>
+<td>16 GiB</td>
+</tr>
+<tr>
+<td>uint16</td>
+<td>2048 × 2048 × 2048</td>
+<td>2048 × 512 × 512</td>
+<td>2 × 512 × 512</td>
+<td>16 GiB</td>
+</tr>
+<tr>
+<td>float32</td>
+<td>1024 × 2048 × 2048</td>
+<td>1024 × 512 × 512</td>
+<td>1 × 512 × 512</td>
+<td>16 GiB</td>
+</tr>
+</tbody>
+</table>
+<p>At 1 MiB, each chunk spans the shard's full 512 × 512 XY footprint, and each
+1 GiB shard contains 1024 chunks. COSEM uses uint8, DynaCell uses float32, and
+the other five inputs use uint16.</p>
+<p>Compressed shard file sizes vary by source and codec and are retained individually.
+The writer processes and verifies one complete shard at a time. Original values,
+types, checksums, and attribution are retained. Source planes repeat cyclically;
+each output plane uses a seeded spatial offset and periodic tiling. Adjacent
+spatial shards agree at their boundaries. This creates distinct stored extents
+with the source's pixel distribution and local spatial texture. It does not
+create new specimens or establish realistic depth correlations, especially for
+single-plane inputs. Chunk layouts extending across planes must be interpreted
+with that limitation.</p>
+<p>Every timed pass evicts and checks every shard-data file before running many
+batches through the pipeline. It records storage counters around the pass and
+repeats checked passes until the minimum time is reached. Pixels are not preloaded
+into RAM for measurement. Codecs and metadata are warmed, with eviction after
+preparation and warmup. Kernel read-ahead and overlapping reads within a pass are
+part of the measured buffered reader. SSD/controller caches are not controlled.</p>
+<p>The 16 file workers and 16 CPU decode workers are resource limits. They do not
+mean that 16 different files are always being read at once. The report records
+planned distinct files per batch and lookahead window separately from the measured
+peak number of overlapping file read calls, which can include calls to the same file.</p>
+<h2 id="reproduce-a-study">Reproduce a study<a class="headerlink" href="#reproduce-a-study" title="Permanent link">&para;</a></h2>
+<p>Use a materialized version-3 corpus with <code>manifest.json</code> and the declared raw
+files. Planning reads metadata only. The default definition is the crop study:</p>
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>uv<span class="w"> </span>run<span class="w"> </span>--script<span class="w"> </span>bench/pareto.py<span class="w"> </span>plan<span class="w"> </span>bench/studies/microscopy.json<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span>--corpus<span class="w"> </span>/path/to/microscopy<span class="w"> </span>--output<span class="w"> </span>/shared/study/plan.json
+</span></code></pre></div>
+<p>Use <code>--pilot</code> for two shorter repetitions instead of three; the new crop matrix
+and complete source mixture are unchanged. Dataset omissions are deferred.</p>
+<p>Preparation and measurement belong on compute nodes. Build <code>damacy_bench</code> with
+CUDA enabled to measure both backends. For CPU-only measurements without a GPU
+driver, configure with <code>-DDAMACY_CUDA=OFF</code>. Preparation checks input hashes, encodes
+each layout, verifies every decoded pixel, and records the stored files and
+Blosc headers:</p>
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>uv<span class="w"> </span>run<span class="w"> </span>--script<span class="w"> </span>bench/pareto.py<span class="w"> </span>prepare<span class="w"> </span>/shared/study/plan.json<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span>--corpus<span class="w"> </span>/path/to/microscopy<span class="w"> </span>--output<span class="w"> </span>/node-local/study/data<span class="w"> </span>--workers<span class="w"> </span><span class="m">3</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>uv<span class="w"> </span>run<span class="w"> </span>--script<span class="w"> </span>bench/pareto.py<span class="w"> </span>run<span class="w"> </span>/shared/study/plan.json<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>--data<span class="w"> </span>/node-local/study/data<span class="w"> </span>--output<span class="w"> </span>/shared/study/results<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span>--storage<span class="w"> </span><span class="s1">'Local NVMe; checked cold multi-batch passes'</span>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>uv<span class="w"> </span>run<span class="w"> </span>--script<span class="w"> </span>bench/pareto.py<span class="w"> </span>report<span class="w"> </span>/shared/study/results<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">  </span>--output<span class="w"> </span>docs/pareto/data
+</span></code></pre></div>
+<p><code>--workers</code> selects how many layouts to prepare at once; the default is one.
+Completed layouts can be reused with a different worker count. Every stored file
+is checked again after copying and before measurements; those checks are untimed.</p>
+<p>Prepare on verified node-local NVMe, or copy prepared files there before running. <code>--backend cpu</code>
+selects only CPU measurements. Each process has a timeout; failures retain
+stdout, stderr, and its scenario. Repeating the same command resumes completed
+observations only when the plan, files, source, binary, machine, allocation,
+and resource settings still match. A new session needs a new result directory.</p>
+<p>The public export retains raw observations and file hashes and removes local
+input paths. It rejects incomplete studies and mismatched observations. Serve
+the report over HTTP, or build the documentation site; the page loads its study
+JSON separately. The daily CI workflow does not start these retained studies.</p>
+<p>Preparation can reuse earlier arrays with <code>prepare --reuse /shared/previous/data</code>.
+It checks the exact layout and every file checksum before reuse. Reused arrays are
+linked in the preparation directory; copy the prepared file inventory to local
+storage before measuring, as <code>bench/jobs/pareto-mixed.sh</code> does. Raw layouts in the
+new definition retain their earlier identities, so only the baked arrays need encoding.</p>
+<h2 id="preview-a-pull-request">Preview a pull request<a class="headerlink" href="#preview-a-pull-request" title="Permanent link">&para;</a></h2>
+<p>The docs workflow builds and checks the page in Chromium. Pull requests from a
+branch in this repository publish their site under
+<code>https://nclack.github.io/damacy/pr-preview/pr-N/</code>, with the report at <code>pareto/</code>.
+The workflow summary links to the preview. The production report keeps its existing URL. Every docs build also uploads a <code>docs-site</code> artifact;
+download and unzip it, then run <code>python -m http.server</code> from that directory.
+Fork pull requests provide the artifact without publishing to Pages.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.instant", "navigation.tracking", "navigation.sections", "navigation.top", "content.code.copy", "content.code.annotate", "toc.follow"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
