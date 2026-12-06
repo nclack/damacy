@@ -515,11 +515,11 @@ test_lookahead_backpressure(void)
   // samples_per_batch=1, lookahead_samples=2 → lookahead cap of 2 samples.
   struct damacy_config cfg = mk_cfg(root, 1, 4, 8);
   cfg.lookahead_samples = 2;
-  cfg.debug.metadata_latency.baseline_ns = 50ull * 1000ull * 1000ull;
   struct damacy* d = NULL;
   EXPECT(damacy_create(&cfg, &d) == DAMACY_OK);
 
-  // Try to push 3 samples; only 2 should land before AGAIN.
+  // Push holds the scheduler lock, so the planner cannot consume any of
+  // these samples until this call returns. The third must remain in the suffix.
   struct damacy_sample samples[3] = {
     mk_sample(p, 0, 4, 0, 8),
     mk_sample(p, 0, 4, 0, 8),
