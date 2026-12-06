@@ -16,7 +16,8 @@ extern "C"
 
   struct decoder_batch;
 
-  struct decoder_batch* decoder_batch_create(size_t max_batch_size,
+  struct decoder_batch* decoder_batch_create(CUstream stream,
+                                             size_t max_batch_size,
                                              size_t max_block_bytes,
                                              size_t max_total_bytes);
   void decoder_batch_destroy(struct decoder_batch*, int cuda_skip);
@@ -24,6 +25,7 @@ extern "C"
 
   // The shared workspace must be idle before growing and used on one stream.
   int decoder_batch_grow(struct decoder_batch*,
+                         CUstream stream,
                          size_t max_batch_size,
                          size_t max_block_bytes,
                          size_t max_total_bytes);
@@ -37,7 +39,8 @@ extern "C"
                            size_t n);
   const int* decoder_batch_d_statuses(const struct decoder_batch*);
   const size_t* decoder_batch_d_actual_sizes(const struct decoder_batch*);
-  int decoder_batch_query_temp_bytes(size_t max_batch_size,
+  int decoder_batch_query_temp_bytes(CUstream stream,
+                                     size_t max_batch_size,
                                      size_t max_block_bytes,
                                      size_t max_total_bytes,
                                      size_t* out_bytes);

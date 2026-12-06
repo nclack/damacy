@@ -193,9 +193,9 @@ test_chunk_cap_shrinks_nvcomp(void)
   const size_t total = 8ull << 20;
 
   size_t small = 0, large = 0;
-  EXPECT(decoder_batch_query_temp_bytes(batch, 4096, total, &small) == 0);
-  EXPECT(decoder_batch_query_temp_bytes(batch, 512ull << 10, total, &large) ==
-         0);
+  EXPECT(decoder_batch_query_temp_bytes(NULL, batch, 4096, total, &small) == 0);
+  EXPECT(decoder_batch_query_temp_bytes(
+           NULL, batch, 512ull << 10, total, &large) == 0);
   // nvcomp's scratch grows with per-substream cap; smaller cap mustn't
   // ask for more memory than the larger one.
   EXPECT(small <= large);

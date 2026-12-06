@@ -67,7 +67,8 @@ wave_predict_bytes(uint32_t max_chunks_per_wave,
 }
 
 static enum damacy_status
-predict_decoder_scratch_bytes(uint64_t substreams,
+predict_decoder_scratch_bytes(CUstream stream,
+                              uint64_t substreams,
                               uint32_t max_chunks_per_wave,
                               uint64_t dev_per_wave,
                               uint64_t max_chunk_uncompressed_bytes,
@@ -81,7 +82,8 @@ predict_decoder_scratch_bytes(uint64_t substreams,
                     &block_bytes,
                     &total_uncompressed);
   size_t temp_bytes = 0;
-  if (decoder_batch_query_temp_bytes((size_t)substreams,
+  if (decoder_batch_query_temp_bytes(stream,
+                                     (size_t)substreams,
                                      (size_t)block_bytes,
                                      (size_t)total_uncompressed,
                                      &temp_bytes))
@@ -98,6 +100,7 @@ wave_pool_shared_predict_bytes(uint32_t max_chunks_per_wave,
                                uint64_t* out_nvcomp_temp)
 {
   return predict_decoder_scratch_bytes(
+    NULL,
     (uint64_t)DAMACY_DECODER_INITIAL_BATCH_CAP,
     max_chunks_per_wave,
     dev_decompressed_bytes,
@@ -185,7 +188,8 @@ predict_pool_total(uint32_t max_chunks_per_wave,
       ? max_substreams_per_wave
       : DAMACY_DECODER_INITIAL_BATCH_CAP;
   uint64_t nvcomp_temp_max = 0;
-  s = predict_decoder_scratch_bytes(substreams_max,
+  s = predict_decoder_scratch_bytes(NULL,
+                                    substreams_max,
                                     max_chunks_per_wave,
                                     dev_per_wave,
                                     max_chunk_uncompressed_bytes,
@@ -329,14 +333,16 @@ decoder_scratch_grow(struct decoder_batch* decoder,
 
   uint64_t old_bytes = 0, new_bytes = 0;
   enum damacy_status sp =
-    predict_decoder_scratch_bytes((uint64_t)cur,
+    predict_decoder_scratch_bytes(stream_decode,
+                                  (uint64_t)cur,
                                   max_chunks_per_wave,
                                   dev_per_wave,
                                   max_chunk_uncompressed_bytes,
                                   &old_bytes);
   if (sp != DAMACY_OK)
     return sp;
-  sp = predict_decoder_scratch_bytes((uint64_t)new_cap,
+  sp = predict_decoder_scratch_bytes(stream_decode,
+                                     (uint64_t)new_cap,
                                      max_chunks_per_wave,
                                      dev_per_wave,
                                      max_chunk_uncompressed_bytes,
@@ -362,8 +368,11 @@ decoder_scratch_grow(struct decoder_batch* decoder,
                     max_chunk_uncompressed_bytes,
                     &block_bytes,
                     &total_uncompressed);
-  if (decoder_batch_grow(
-        decoder, new_cap, (size_t)block_bytes, (size_t)total_uncompressed) != 0)
+  if (decoder_batch_grow(decoder,
+                         stream_decode,
+                         new_cap,
+                         (size_t)block_bytes,
+                         (size_t)total_uncompressed) != 0)
     goto CudaFail;
 
   // Internal observe-and-grow event — DEBUG to keep INFO clean.
