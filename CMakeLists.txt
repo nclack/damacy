@@ -43,7 +43,7 @@ if(DAMACY_CUDA)
     endif()
     enable_language(CUDA)
     find_package(CUDAToolkit REQUIRED)
-    find_package(Nvcomp REQUIRED)
+    find_package(Nvcomp 6 REQUIRED)
 endif()
 
 option(

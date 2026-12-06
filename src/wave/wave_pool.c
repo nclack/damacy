@@ -97,8 +97,8 @@ wave_pool_init(struct wave_pool* wp,
                        &substreams,
                        &block_bytes,
                        &total_uncompressed);
-  wp->decoder =
-    decoder_batch_create(substreams, block_bytes, total_uncompressed);
+  wp->decoder = decoder_batch_create(
+    wp->stream_decode, substreams, block_bytes, total_uncompressed);
   CHECK(Fail, wp->decoder);
 
   const struct input_transfer_resources input_resources =

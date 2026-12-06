@@ -25,11 +25,11 @@
 #  * The default Docker seccomp profile can block io_uring setup. Use
 #    --security-opt seccomp=unconfined when running damacy in this image.
 
-ARG CUDA_IMAGE=nvidia/cuda:13.2.1-devel-ubuntu24.04
+ARG CUDA_IMAGE=nvidia/cuda:13.5.0-devel-ubuntu24.04
 FROM ${CUDA_IMAGE}
 
 ARG DEBIAN_FRONTEND=noninteractive
-ARG NVCOMP_VERSION=5.2.0.10
+ARG NVCOMP_VERSION=6.1.0.15
 # nvcomp standalone tarball (CUDA 13 build). NVIDIA serves these from a
 # redist tree keyed on the (linux-arch, version) tuple.
 ARG NVCOMP_URL=https://developer.download.nvidia.com/compute/nvcomp/redist/nvcomp/linux-x86_64/nvcomp-linux-x86_64-${NVCOMP_VERSION}_cuda13-archive.tar.xz

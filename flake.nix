@@ -26,13 +26,12 @@
           inherit system;
           config.allowUnfree = true;
         };
-        # Match the Dockerfile. nvCOMP 6 removed the async temp-size queries used by the decoder.
-        cudaPkgs = pkgs.cudaPackages_13.override (args: {
+        cudaPkgs = pkgs.cudaPackages_13_5.override (args: {
           manifests = args.manifests // {
             nvcomp = pkgs.lib.importJSON (
               builtins.fetchurl {
-                url = "https://developer.download.nvidia.com/compute/nvcomp/redist/redistrib_5.2.0.json";
-                sha256 = "sha256-q3tK9za7PFbLomOoofU/d9MLw33JBz1yuUY/PkjbBzE=";
+                url = "https://developer.download.nvidia.com/compute/nvcomp/redist/redistrib_6.1.0.json";
+                sha256 = "sha256-aFOtzUqc/b10/AuPATiJx1mt0pl2sY37whbIjjf2+u0=";
               }
             );
           };

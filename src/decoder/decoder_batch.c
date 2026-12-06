@@ -51,6 +51,7 @@ release_device_buffers(struct decoder_batch* d)
 
 static int
 alloc_device_buffers(struct decoder_batch* d,
+                     CUstream stream,
                      size_t max_batch_size,
                      size_t max_chunk_uncompressed_bytes,
                      size_t max_total_uncompressed_bytes)
@@ -66,7 +67,8 @@ alloc_device_buffers(struct decoder_batch* d,
 
   size_t temp_bytes = 0;
   CHECK(Fail,
-        decoder_batch_query_temp_bytes(max_batch_size,
+        decoder_batch_query_temp_bytes(stream,
+                                       max_batch_size,
                                        max_chunk_uncompressed_bytes,
                                        max_total_uncompressed_bytes,
                                        &temp_bytes) == 0);
@@ -92,13 +94,15 @@ decoder_batch_destroy(struct decoder_batch* d, int cuda_skip)
 }
 
 struct decoder_batch*
-decoder_batch_create(size_t max_batch_size,
+decoder_batch_create(CUstream stream,
+                     size_t max_batch_size,
                      size_t max_chunk_uncompressed_bytes,
                      size_t max_total_uncompressed_bytes)
 {
   struct decoder_batch* d = (struct decoder_batch*)calloc(1, sizeof(*d));
   CHECK(Fail, d);
   if (alloc_device_buffers(d,
+                           stream,
                            max_batch_size,
                            max_chunk_uncompressed_bytes,
                            max_total_uncompressed_bytes) != 0)
@@ -117,6 +121,7 @@ decoder_batch_cur_max_batch(const struct decoder_batch* d)
 
 int
 decoder_batch_grow(struct decoder_batch* d,
+                   CUstream stream,
                    size_t new_max_batch_size,
                    size_t max_chunk_uncompressed_bytes,
                    size_t max_total_uncompressed_bytes)
@@ -125,6 +130,7 @@ decoder_batch_grow(struct decoder_batch* d,
   CHECK(Fail, d->max_batch && new_max_batch_size >= d->max_batch);
   release_device_buffers(d);
   if (alloc_device_buffers(d,
+                           stream,
                            new_max_batch_size,
                            max_chunk_uncompressed_bytes,
                            max_total_uncompressed_bytes) != 0)
@@ -147,7 +153,8 @@ decoder_batch_d_actual_sizes(const struct decoder_batch* d)
 }
 
 int
-decoder_batch_query_temp_bytes(size_t max_batch_size,
+decoder_batch_query_temp_bytes(CUstream stream,
+                               size_t max_batch_size,
                                size_t max_block_bytes,
                                size_t max_total_bytes,
                                size_t* out_bytes)
@@ -156,18 +163,20 @@ decoder_batch_query_temp_bytes(size_t max_batch_size,
         out_bytes && max_batch_size && max_block_bytes && max_total_bytes);
   size_t zstd_bytes = 0, lz4_bytes = 0;
   NV(Fail,
-     nvcompBatchedZstdDecompressGetTempSizeAsync(
+     nvcompBatchedZstdDecompressGetTempSize(
        max_batch_size,
        max_block_bytes,
        nvcompBatchedZstdDecompressDefaultOpts,
        &zstd_bytes,
-       max_total_bytes));
+       max_total_bytes,
+       stream));
   NV(Fail,
-     nvcompBatchedLZ4DecompressGetTempSizeAsync(max_batch_size,
-                                                max_block_bytes,
-                                                lz4_options(),
-                                                &lz4_bytes,
-                                                max_total_bytes));
+     nvcompBatchedLZ4DecompressGetTempSize(max_batch_size,
+                                           max_block_bytes,
+                                           lz4_options(),
+                                           &lz4_bytes,
+                                           max_total_bytes,
+                                           stream));
   *out_bytes = zstd_bytes > lz4_bytes ? zstd_bytes : lz4_bytes;
   return 0;
 Fail:
