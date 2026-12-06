@@ -48,7 +48,7 @@ jobs:
 
       - name: Build docker image (Debug + coverage)
         # auk: RTX 5070 Laptop GPU (compute capability 12.0).
-        timeout-minutes: 5
+        timeout-minutes: 10
         run: |
           docker build \
             --build-arg CMAKE_CUDA_ARCHITECTURES=120-real \
